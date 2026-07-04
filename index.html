@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Tuntas — Bayar Tagihan & Isi Saldo</title>
+<meta name="description" content="Simulasi pembayaran tagihan, SPP, pulsa, dan top up saldo.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-shell" id="appShell">
+
+  <!-- TOAST -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">T</div>
+      <span class="brand-name">Tuntas</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btnHelp" title="Bantuan" aria-label="Bantuan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-2 1.8-2.5 3.3M12 17h.01"/></svg>
+      </button>
+      <button class="avatar" id="btnProfile" title="Profil" aria-label="Profil">YS</button>
+    </div>
+  </header>
+
+  <!-- =============== VIEW: DASHBOARD =============== -->
+  <main class="view" id="view-dashboard">
+    <p class="eyebrow" id="greetingText">Selamat datang</p>
+    <h1 class="section-title" style="margin-bottom:14px;">Yayat Supriatna</h1>
+
+    <div class="saldo-card" id="saldoCard" role="button" tabindex="0" aria-label="Buka top up saldo">
+      <div class="row-top">
+        <div>
+          <p class="saldo-label">Saldo Tuntas</p>
+          <p class="saldo-amount" id="saldoAmount">Rp0</p>
+        </div>
+        <button class="icon-btn saldo-eye" id="btnToggleSaldo" aria-label="Sembunyikan saldo">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <span class="saldo-cta">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Isi Saldo
+      </span>
+    </div>
+
+    <div class="quick-grid">
+      <button class="quick-item" data-nav="tagihan" data-cat="pln">
+        <span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg></span>
+        Listrik
+      </button>
+      <button class="quick-item" data-nav="tagihan" data-cat="internet">
+        <span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M12 20h.01"/></svg></span>
+        Internet
+      </button>
+      <button class="quick-item" data-nav="pulsa">
+        <span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/></svg></span>
+        Pulsa
+      </button>
+      <button class="quick-item" data-nav="spp">
+        <span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg></span>
+        SPP
+      </button>
+    </div>
+
+    <p class="eyebrow">Promo untukmu</p>
+    <div class="promo-scroll" id="promoScroll"></div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <p class="eyebrow" style="margin:0;">Transaksi terakhir</p>
+      <button class="icon-btn btn-sm" style="width:auto;border:none;background:none;color:var(--emerald);font-weight:700;font-size:12px;" data-nav="riwayat">Lihat semua</button>
+    </div>
+    <div id="dashboardHistory"></div>
+  </main>
+
+  <!-- =============== VIEW: BAYAR TAGIHAN =============== -->
+  <main class="view" id="view-tagihan" hidden>
+    <h1 class="section-title">Bayar Tagihan</h1>
+    <p class="section-sub">Pilih kategori, lalu masukkan nomor pelanggan untuk cek tagihan.</p>
+
+    <div class="cat-grid" id="billCatGrid"></div>
+
+    <div id="billFormWrap"></div>
+    <div id="billResultWrap"></div>
+  </main>
+
+  <!-- =============== VIEW: SPP =============== -->
+  <main class="view" id="view-spp" hidden>
+    <h1 class="section-title">Biaya Kuliah / SPP</h1>
+    <p class="section-sub">Masukkan NIM untuk melihat daftar cicilan semester ini.</p>
+
+    <div class="field" id="nimField">
+      <label for="inputNim">Nomor Induk Mahasiswa (NIM)</label>
+      <input type="text" id="inputNim" inputmode="numeric" maxlength="9" placeholder="Contoh: 202310002">
+      <p class="error-msg">NIM harus 9 digit angka.</p>
+      <p class="hint">Coba NIM: 202310002 (Yayat Supriatna)</p>
+    </div>
+    <button class="btn btn-primary" id="btnCekSpp">Lihat Tagihan Semester</button>
+
+    <div id="sppResultWrap" style="margin-top:18px;"></div>
+  </main>
+
+  <!-- =============== VIEW: PULSA =============== -->
+  <main class="view" id="view-pulsa" hidden>
+    <h1 class="section-title">Isi Pulsa & Paket Data</h1>
+    <p class="section-sub">Pilih provider otomatis terdeteksi dari nomor HP kamu.</p>
+
+    <div class="field">
+      <label for="inputHp">Nomor HP</label>
+      <input type="tel" id="inputHp" inputmode="numeric" maxlength="13" placeholder="08xxxxxxxxxx">
+      <p class="error-msg">Nomor HP harus 10-13 digit dan diawali 08.</p>
+    </div>
+
+    <p class="eyebrow">Provider</p>
+    <div class="provider-grid" id="providerGrid"></div>
+
+    <div id="pulsaTabsWrap"></div>
+  </main>
+
+  <!-- =============== VIEW: RIWAYAT =============== -->
+  <main class="view" id="view-riwayat" hidden>
+    <h1 class="section-title">Riwayat Transaksi</h1>
+    <p class="section-sub">Semua transaksi tersimpan di perangkat ini.</p>
+
+    <div class="filter-row" id="historyFilterRow"></div>
+    <div id="historyList"></div>
+    <button class="btn btn-danger-outline" id="btnClearHistory" style="margin-top:16px;">Hapus Semua Riwayat</button>
+  </main>
+
+  <!-- =============== VIEW: PROFIL =============== -->
+  <main class="view" id="view-profil" hidden>
+    <h1 class="section-title">Profil</h1>
+    <div class="card" style="text-align:center;margin-bottom:16px;">
+      <div class="avatar" style="width:64px;height:64px;font-size:22px;margin:0 auto 12px;">YS</div>
+      <p style="font-weight:800;font-size:16px;margin:0 0 2px;">Yayat Supriatna</p>
+      <p style="font-size:12.5px;color:var(--ink-soft);margin:0;">NIM 202310002 · yayat.supriatna@kampus.ac.id</p>
+    </div>
+    <div class="card">
+      <div class="dark-mode-row">
+        <div>
+          <p style="font-weight:700;font-size:13.5px;margin:0 0 2px;">Mode Gelap</p>
+          <p style="font-size:11.5px;color:var(--ink-soft);margin:0;">Nyaman dipakai malam hari</p>
+        </div>
+        <div class="switch" id="switchDark"></div>
+      </div>
+      <div class="dark-mode-row" style="border-bottom:none;">
+        <div>
+          <p style="font-weight:700;font-size:13.5px;margin:0 0 2px;">Reset Saldo Simulasi</p>
+          <p style="font-size:11.5px;color:var(--ink-soft);margin:0;">Kembalikan saldo ke Rp500.000</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btnResetSaldo">Reset</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- =============== VIEW: BANTUAN/FAQ =============== -->
+  <main class="view" id="view-bantuan" hidden>
+    <h1 class="section-title">Bantuan & FAQ</h1>
+    <div class="card">
+      <p style="font-weight:700;font-size:13.5px;">Apakah ini transaksi sungguhan?</p>
+      <p style="font-size:12.5px;color:var(--ink-soft);">Tidak. Tuntas adalah aplikasi simulasi untuk keperluan belajar. Tidak ada uang nyata yang berpindah.</p>
+    </div>
+    <div class="card">
+      <p style="font-weight:700;font-size:13.5px;">Bagaimana cara mengisi saldo?</p>
+      <p style="font-size:12.5px;color:var(--ink-soft);">Ketuk kartu saldo di beranda, pilih nominal, lalu pilih metode pembayaran (Virtual Account, QRIS, atau Teller).</p>
+    </div>
+    <div class="card">
+      <p style="font-weight:700;font-size:13.5px;">Data saya tersimpan di mana?</p>
+      <p style="font-size:12.5px;color:var(--ink-soft);">Semua data (saldo & riwayat) tersimpan di localStorage browser ini saja, bukan di server.</p>
+    </div>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav" id="bottomNav" aria-label="Navigasi utama">
+    <button class="nav-item" data-nav="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+      Beranda
+    </button>
+    <button class="nav-item" data-nav="tagihan">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      Tagihan
+    </button>
+    <button class="nav-item" data-nav="pulsa">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/></svg>
+      Pulsa
+    </button>
+    <button class="nav-item" data-nav="spp">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg>
+      SPP
+    </button>
+    <button class="nav-item" data-nav="riwayat">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>
+      Riwayat
+    </button>
+  </nav>
+
+  <!-- MODAL OVERLAY (generic) -->
+  <div class="overlay" id="modalOverlay" hidden>
+    <div class="modal-sheet" id="modalSheet"></div>
+  </div>
+
+  <!-- Hidden print area -->
+  <div id="print-area" style="display:none;"></div>
+
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
